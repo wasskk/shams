@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>شمس</title>
+<meta name="description" content="Sun and shadow studies for any wilaya in Algeria: 3D site model, facade sun hours, overhang sizing and an A3 shadow sheet.">
+<link rel="canonical" href="https://wasskk.github.io/shams/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wasskk.github.io/shams/">
+<meta property="og:title" content="شمس · Shams">
+<meta property="og:description" content="Sun and shadow studies for every wilaya in Algeria, for architects and students.">
+<meta property="og:image" content="https://wasskk.github.io/shams/cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101a33);--ink:light-dark(#13204a,#eef3ff);--soft:light-dark(#53608a,#aab7dc);--line:light-dark(#d5dcee,#2b3a66);--fill:light-dark(#eef2fc,#1a2748);--sun:#ffc917;--blue:light-dark(#2a63d6,#8fb5ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.5 "IBM Plex Sans Arabic",Tahoma,Arial,sans-serif;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p,figure{margin:0}h2{font-size:19px;line-height:1.3}h3{font-size:16px;line-height:1.35}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:10px;background:var(--fill);padding:0 14px;font-weight:500}
+button.go{background:var(--sun);color:#13204a;font-weight:700}
+button:disabled{opacity:.4;cursor:default}
+select,input[type=number],input[type=text]{height:44px;width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px}
+input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--blue);cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{display:grid;grid-template-columns:minmax(0,1fr) 392px;height:100%}
+#stage{position:relative;overflow:hidden;background:#3f7ce8;color:#fff;display:flex;flex-direction:column}
+#view{position:relative;flex:1;min-height:0}
+#gl,#ov{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ov{touch-action:none;cursor:grab}#ov:active{cursor:grabbing}
+#top{position:absolute;inset:14px 16px auto;display:flex;gap:10px;justify-content:space-between;align-items:flex-start;pointer-events:none}
+#top>*{pointer-events:auto}
+#brand{display:flex;align-items:center;gap:10px;font-size:34px;font-weight:700;line-height:1}
+#brand svg{width:34px;height:34px}
+.seg{display:inline-flex;gap:3px;padding:3px;border-radius:12px;background:var(--fill)}
+.seg button{min-height:38px;padding:0 12px;border-radius:9px;background:none}
+.seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 3px #13204a33}
+#stage .seg{background:#13204a8c}#stage .seg button[aria-pressed=true]{background:#fff;color:#13204a}
+#read{position:absolute;top:66px;inset-inline-start:16px;pointer-events:none;display:grid;gap:2px;font-size:15px;text-shadow:0 1px 6px #13204a80}
+#read b{font-size:clamp(40px,5vw,62px);line-height:1.05;font-weight:700;direction:ltr;text-align:start}
+#hint{position:absolute;bottom:10px;inset-inline:16px;display:flex;justify-content:space-between;align-items:end;gap:12px;font-size:14px;pointer-events:none;text-shadow:0 1px 6px #13204a80}
+#dock{background:var(--bg);color:var(--ink);padding:12px 18px 14px;display:grid;grid-template-columns:auto minmax(0,1.5fr) minmax(0,1fr);gap:8px 20px;align-items:center}
+#play{width:56px;height:56px;padding:0;border-radius:50%;display:grid;place-items:center}#play svg{width:22px;height:22px;fill:currentColor}
+.t label{display:flex;justify-content:space-between;gap:8px;font-size:15px;font-weight:500}
+.t label span:last-child{color:var(--soft);font-weight:400}
+#band{position:relative;height:12px;border-radius:6px;background:#13204a;overflow:hidden;margin:0 8px;direction:ltr}#band i{position:absolute;inset-block:0;background:linear-gradient(90deg,#ff9a6b,#ffc917 22%,#ffe48a 50%,#ffc917 78%,#ff9a6b)}
+#days{display:flex;gap:6px;flex-wrap:wrap}#days button{min-height:36px;font-size:14px;padding:0 10px;flex:1;white-space:nowrap}
+#days button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:900px){
+ #app{display:block;height:auto}
+ #stage{position:sticky;top:0;z-index:2}#view{flex:none;height:39svh;min-height:260px}
+ #dock{grid-template-columns:auto minmax(0,1fr);padding:8px 14px 10px;gap:4px 12px;border-bottom:1px solid var(--line)}
+ #dock .d{grid-column:1/-1}#top{inset:10px 12px auto}#brand{font-size:26px}#brand svg{width:26px;height:26px}
+ #read{top:48px;inset-inline-start:12px}#r1,#r2,#hint,#band{display:none}#r3{display:block!important;grid-column:1/-1;font-size:14px;color:var(--soft)}#read b{font-size:30px}#play{width:48px;height:48px}
+ #top .seg button{min-height:34px;padding:0 9px;font-size:14px}#hint{inset-inline:12px;bottom:6px;font-size:13px}
+ #days button{min-height:34px}.d input{height:24px}
+}
+</style>
+<div id="app">
+<section id="stage">
+ <div id="view">
+  <canvas id="gl"></canvas><canvas id="ov" tabindex="0" role="img"></canvas>
+  <div id="top">
+   <h1 id="brand"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M2 25h30" stroke="#fff" stroke-width="3"/><path d="M7 25a10 10 0 0 1 20 0z" fill="#ffc917"/><path d="M17 3v6M4.500 10.500l4.200 4.200M29.500 10.500l-4.200 4.200" stroke="#ffc917" stroke-width="3"/></svg><span data-t="name"></span></h1>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:end">
+    <div class="seg" role="group" aria-label="View"><button id="v3">3D</button><button id="vp" data-t="plan"></button></div>
+    <div class="seg" role="group" aria-label="Language" id="lang"><button data-l="ar">ع</button><button data-l="fr">FR</button><button data-l="en">EN</button></div>
+   </div>
+  </div>
+  <div id="read"><b id="clock"></b><span id="r1"></span><span id="r2"></span></div>
+  <div id="hint"><span data-t="hint"></span><span data-t="grid" style="flex:none"></span></div>
+ </div>
+ <div id="dock">
+  <p id="r3" style="display:none"></p>
+  <button id="play" class="go"></button>
+  <div class="t"><label for="hour"><span data-t="hour"></span><span id="rise"></span></label><input id="hour" type="range" dir="ltr" min="0" max="23.95" step="0.05"><div id="band"><i></i></div></div>
+  <div class="t d"><label for="day"><span data-t="day"></span><span id="dname"></span></label><input id="day" type="range" dir="ltr" min="1" max="365" step="1"><div id="days"><button data-d="172"></button><button data-d="80"></button><button data-d="355"></button></div></div>
+ </div>
+</section>
+
+<style>
+#side{overflow-y:auto;border-inline-start:1px solid var(--line);padding:16px 18px 28px;display:flex;flex-direction:column;gap:18px}
+#side .seg{display:flex}#side .seg button{flex:1;padding:0 4px;font-size:15px}
+.tab{display:grid;gap:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:0 12px;align-items:center}
+.f label{font-weight:500;font-size:15px}.f input[type=range]{grid-column:1}.f input[type=number]{grid-column:2;grid-row:1/3;text-align:center;direction:ltr}
+#chips{display:flex;flex-wrap:wrap;gap:6px}#chips button{min-width:46px;font-weight:700}#chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.fac{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:start;background:none;padding:0;border-radius:6px}
+.fac i{height:16px;border-radius:4px;background:var(--fill);overflow:hidden;display:block}.fac i u{display:block;height:100%;background:var(--sun)}
+.fac span{font-weight:400}.fac b{direction:ltr}
+.note{font-size:14px;color:var(--soft)}
+#sec{width:100%;display:block;border-radius:12px;background:light-dark(#dfeafe,#1a2a55)}
+.big{background:var(--sun);color:#13204a;border-radius:12px;padding:14px 16px;display:grid;gap:4px}.big b{font-size:34px;line-height:1.1;direction:ltr;text-align:start}.big button{background:#13204a;color:#fff;justify-self:start;margin-top:6px}
+#heat{width:100%;display:block}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--soft)}.key span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--c);margin-inline-end:6px;vertical-align:-2px}
+#sheet{border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}#sheet svg{display:block;width:100%;height:auto}
+@media(max-width:900px){#side{border:0;overflow:visible}}
+</style>
+<aside id="side">
+ <div class="row" style="align-items:end"><div style="flex:3"><label for="city" style="font-weight:500" data-t="place"></label><select id="city"></select></div><button id="gps" data-t="gps" hidden></button></div>
+ <div class="row" id="ll" hidden><div><label for="lat" data-t="lat"></label><input id="lat" type="number" step="0.01" min="-66" max="66" dir="ltr"></div><div><label for="lon" data-t="lon"></label><input id="lon" type="number" step="0.01" min="-180" max="180" dir="ltr"></div></div>
+ <div class="seg" role="group" id="tabs"><button data-k="b" data-t="tb"></button><button data-k="w" data-t="tw"></button><button data-k="s" data-t="ts"></button></div>
+
+ <section class="tab" id="tab-b">
+  <div id="chips"></div>
+  <div id="dims" class="tab" style="gap:10px"></div>
+  <div class="row"><button id="add" data-t="add"></button><button id="dup" data-t="dup"></button><button id="del" data-t="del"></button><button id="undo" data-t="undo"></button></div>
+  <h2 data-t="sunh"></h2>
+  <div id="facs" style="display:grid;gap:2px"></div>
+  <p class="note" data-t="sunn"></p>
+  <button id="share" data-t="share" hidden></button>
+ </section>
+
+ <section class="tab" id="tab-w" hidden>
+  <div class="tab" id="win" style="gap:10px"></div>
+  <figure><svg id="sec" viewBox="0 0 356 270" role="img"></svg></figure>
+  <p id="now"></p>
+  <div><h3 data-t="protect" style="margin-bottom:6px"></h3><div class="seg" id="per"><button data-p="172"></button><button data-p="233"></button><button data-p="264"></button></div></div>
+  <div class="big"><span id="need1"></span><b id="need"></b><span id="need2"></span><button id="apply" data-t="apply"></button></div>
+  <h2 data-t="year"></h2>
+  <svg id="heat" viewBox="0 0 356 262" role="img"></svg>
+  <div class="key"><span style="--c:#ffc917" data-t="k1"></span><span style="--c:#4a7fe6" data-t="k2"></span><span style="--c:var(--fill)" data-t="k3"></span></div>
+  <p class="note" data-t="winn"></p>
+ </section>
+
+ <section class="tab" id="tab-s" hidden>
+  <div><label for="title" style="font-weight:500" data-t="ptitle"></label><input id="title" type="text" maxlength="60"></div>
+  <div class="row" id="hrs"></div>
+  <div id="sheet"></div>
+  <p class="note" id="scale"></p>
+  <div class="row"><button class="go" id="xpng">PNG</button><button class="go" id="xsvg">SVG</button><button class="go" id="xdxf">DXF</button></div>
+  <p id="msg" role="status" class="note"></p>
+  <p class="note" data-t="expn"></p>
+ </section>
+ <p class="note" data-t="foot"></p>
+</aside>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i),qa=s=>[...document.querySelectorAll(s)],D=Math.PI/180,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+/* number|arabic|latin|latitude|longitude of each wilaya's seat */
+const CITY=`1|أدرار|Adrar|27.87|-.29
+2|الشلف|Chlef|36.17|1.33
+3|الأغواط|Laghouat|33.8|2.88
+4|أم البواقي|Oum El Bouaghi|35.88|7.11
+5|باتنة|Batna|35.56|6.17
+6|بجاية|Béjaïa|36.75|5.06
+7|بسكرة|Biskra|34.85|5.73
+8|بشار|Béchar|31.62|-2.22
+9|البليدة|Blida|36.47|2.83
+10|البويرة|Bouira|36.37|3.9
+11|تمنراست|Tamanrasset|22.79|5.53
+12|تبسة|Tébessa|35.4|8.12
+13|تلمسان|Tlemcen|34.88|-1.32
+14|تيارت|Tiaret|35.37|1.32
+15|تيزي وزو|Tizi Ouzou|36.71|4.05
+16|الجزائر|Alger|36.75|3.06
+17|الجلفة|Djelfa|34.67|3.26
+18|جيجل|Jijel|36.82|5.77
+19|سطيف|Sétif|36.19|5.41
+20|سعيدة|Saïda|34.83|.15
+21|سكيكدة|Skikda|36.88|6.91
+22|سيدي بلعباس|Sidi Bel Abbès|35.19|-.63
+23|عنابة|Annaba|36.9|7.77
+24|قالمة|Guelma|36.46|7.43
+25|قسنطينة|Constantine|36.37|6.61
+26|المدية|Médéa|36.26|2.75
+27|مستغانم|Mostaganem|35.93|.09
+28|المسيلة|M'Sila|35.71|4.54
+29|معسكر|Mascara|35.4|.14
+30|ورقلة|Ouargla|31.95|5.32
+31|وهران|Oran|35.7|-.63
+32|البيض|El Bayadh|33.68|1.02
+33|إليزي|Illizi|26.48|8.47
+34|برج بوعريريج|Bordj Bou Arréridj|36.07|4.76
+35|بومرداس|Boumerdès|36.76|3.48
+36|الطارف|El Tarf|36.77|8.31
+37|تندوف|Tindouf|27.67|-8.15
+38|تيسمسيلت|Tissemsilt|35.61|1.81
+39|الوادي|El Oued|33.37|6.86
+40|خنشلة|Khenchela|35.44|7.14
+41|سوق أهراس|Souk Ahras|36.29|7.95
+42|تيبازة|Tipaza|36.59|2.45
+43|ميلة|Mila|36.45|6.26
+44|عين الدفلى|Aïn Defla|36.26|1.97
+45|النعامة|Naâma|33.27|-.31
+46|عين تموشنت|Aïn Témouchent|35.3|-1.14
+47|غرداية|Ghardaïa|32.49|3.67
+48|غليزان|Relizane|35.74|.56
+49|تيميمون|Timimoun|29.26|.23
+50|برج باجي مختار|Bordj Badji Mokhtar|21.33|.95
+51|أولاد جلال|Ouled Djellal|34.42|5.06
+52|بني عباس|Béni Abbès|30.13|-2.17
+53|عين صالح|In Salah|27.2|2.48
+54|عين قزام|In Guezzam|19.57|5.77
+55|تقرت|Touggourt|33.1|6.06
+56|جانت|Djanet|24.55|9.48
+57|المغير|El M'Ghair|33.95|5.92
+58|المنيعة|El Meniaa|30.58|2.88
+59|أفلو|Aflou|34.11|2.1
+60|بريكة|Barika|35.39|5.37
+61|القنطرة|El Kantara|35.22|5.71
+62|بئر العاتر|Bir El Ater|34.74|8.06
+63|العريشة|El Aricha|34.22|-1.26
+64|قصر الشلالة|Ksar Chellala|35.21|2.32
+65|عين وسارة|Aïn Oussera|35.45|2.9
+66|مسعد|Messaad|34.15|3.5
+67|قصر البخاري|Ksar El Boukhari|35.89|2.75
+68|بوسعادة|Bou Saâda|35.21|4.17
+69|الأبيض سيدي الشيخ|El Abiodh Sidi Cheikh|32.89|.55`.split('\n').map(l=>{const a=l.split('|');return{n:+a[0],ar:a[1],fr:a[2],lat:+a[3],lon:+a[4]}});
+
+const TX={
+ar:{name:'شمس',plan:'من فوق',hint:'اسحب باش تدور، واسحب مبنى باش تحركو',grid:'المربع = 10 م',hour:'الساعة',day:'النهار',place:'الولاية',gps:'موقعي',other:'إحداثيات أخرى',lat:'خط العرض',lon:'خط الطول',tb:'المباني',tw:'الكاسرة',ts:'الورقة A3',add:'زيد',dup:'انسخ',del:'نحّي',undo:'ارجع',w:'الطول (م)',d:'العرض (م)',h:'الارتفاع (م)',r:'الدوران (درجة)',sunh:'ساعات الشمس في كل واجهة',sunn:'المعدل على الواجهة كاملة في هذا النهار، مع ظل المباني الأخرى. اضغط على واجهة باش تحسب الكاسرة تاعها.',roof:'السطح',share:'انسخ رابط المشروع',copied:'تنسخ الرابط',
+az:'اتجاه الواجهة',H:'ارتفاع الطاقة (م)',g:'بين الطاقة والكاسرة (م)',P:'عمق الكاسرة (م)',protect:'احمي الطاقة من 21 جوان حتى',need1:'العمق اللي يغطي الطاقة من 10:00 حتى 16:00',noneed:'الشمس ما تضربش هذه الواجهة في هذا الوقت',toobig:'كبيرة بزاف. في هذا الاتجاه الشمس تجي هابطة: خير تزيد كواسر عمودية، ولا volets، ولا مشربية.',winter:p=>`في 21 ديسمبر على 12:30، الشمس تدخل لـ ${p}% من الطاقة.`,winter0:'في 21 ديسمبر على 12:30، الشمس ما تجيش لهذه الواجهة.',apply:'استعمل هذا العمق',year:'الطاقة على طول العام',k1:'شمس في الطاقة',k2:'ظل الكاسرة',k3:'الشمس ماشي قدام الواجهة',winn:'محسوبة لكاسرة أفقية أعرض من الطاقة، وبلا ظل المباني الجارة. كل سطر هو نهار 21 تاع الشهر.',now1:p=>`دك الشمس تضرب ${p}% من الطاقة.`,now0:'دك الشمس ماشي قدام هذه الواجهة.',in:'الداخل',out:'الخارج',
+ptitle:'اسم المشروع',title0:'دراسة الظل',scale:s=>`السلم 1/${s} كي تطبع الورقة في A3 بلا تصغير.`,expn:'SVG للـ Illustrator، وPNG للعرض، وDXF للـ AutoCAD بالمتر، وكل ساعة في calque وحدها.',saved:'تحفظ الملف',nosave:'ما قدرتش نحفظ الملف هنا',foot:'أرض مستوية، بلا جبال ولا شجر. الشمال هو الشمال الحقيقي، ماشي تاع البوصلة. الساعة بتوقيت الجزائر (UTC+1).',
+alt:'ارتفاع الشمس',dir:'الاتجاه',shadow:s=>`ظل حيط 1 م: ${s} م`,night:'الشمس غايبة',rise:(a,b)=>`${a} ← ${b}`,play:'شغل النهار',pause:'وقف',N:'ش',E:'ق',S:'ج',W:'غ',dirs:['شمال','شمال شرق','شرق','جنوب شرق','جنوب','جنوب غرب','غرب','شمال غرب'],mon:['جانفي','فيفري','مارس','أفريل','ماي','جوان','جويلية','أوت','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],hh:'سا'},
+fr:{name:'Shams',plan:'Plan',hint:'Glissez pour tourner, glissez un bâtiment pour le déplacer',grid:'Carreau = 10 m',hour:'Heure',day:'Jour',place:'Wilaya',gps:'Ma position',other:'Autres coordonnées',lat:'Latitude',lon:'Longitude',tb:'Bâtiments',tw:'Casquette',ts:'Planche A3',add:'Ajouter',dup:'Copier',del:'Supprimer',undo:'Annuler',w:'Longueur (m)',d:'Largeur (m)',h:'Hauteur (m)',r:'Rotation (degrés)',sunh:'Heures de soleil par façade',sunn:'Moyenne sur toute la façade pour ce jour, ombres des autres bâtiments comprises. Touchez une façade pour calculer sa casquette.',roof:'Toiture',share:'Copier le lien du projet',copied:'Lien copié',
+az:'Orientation de la façade',H:'Hauteur de la fenêtre (m)',g:'Entre fenêtre et casquette (m)',P:'Débord de la casquette (m)',protect:'Protéger la fenêtre du 21 juin au',need1:'Débord qui couvre la fenêtre de 10:00 à 16:00',noneed:'Le soleil n’atteint pas cette façade à ces heures',toobig:'C’est beaucoup. Sur cette orientation le soleil est bas : ajoutez plutôt des brise-soleil verticaux, des volets ou un moucharabieh.',winter:p=>`Le 21 décembre à 12:30, le soleil entre sur ${p} % de la fenêtre.`,winter0:'Le 21 décembre à 12:30, le soleil n’atteint pas cette façade.',apply:'Utiliser ce débord',year:'La fenêtre sur l’année',k1:'Soleil sur la fenêtre',k2:'Ombre de la casquette',k3:'Soleil hors façade',winn:'Calcul pour une casquette horizontale plus large que la fenêtre, sans les bâtiments voisins. Chaque ligne est le 21 du mois.',now1:p=>`En ce moment, le soleil touche ${p} % de la fenêtre.`,now0:'En ce moment, le soleil n’est pas devant cette façade.',in:'Intérieur',out:'Extérieur',
+ptitle:'Nom du projet',title0:'Étude d’ensoleillement',scale:s=>`Échelle 1/${s} si la planche est imprimée en A3 à 100 %.`,expn:'SVG pour Illustrator, PNG pour le rendu, DXF pour AutoCAD en mètres, avec un calque par heure.',saved:'Fichier enregistré',nosave:'Impossible d’enregistrer le fichier ici',foot:'Terrain plat, sans relief ni arbres. Le nord est le nord géographique, pas celui de la boussole. Heure d’Algérie (UTC+1).',
+alt:'Hauteur du soleil',dir:'Azimut',shadow:s=>`Ombre d’un mur de 1 m : ${s} m`,night:'Soleil couché',rise:(a,b)=>`${a} → ${b}`,play:'Lancer la journée',pause:'Pause',N:'N',E:'E',S:'S',W:'O',dirs:['Nord','Nord-est','Est','Sud-est','Sud','Sud-ouest','Ouest','Nord-ouest'],mon:['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'],hh:'h'},
+en:{name:'Shams',plan:'Plan',hint:'Drag to turn, drag a building to move it',grid:'Square = 10 m',hour:'Hour',day:'Day',place:'Wilaya',gps:'My location',other:'Other coordinates',lat:'Latitude',lon:'Longitude',tb:'Buildings',tw:'Overhang',ts:'A3 sheet',add:'Add',dup:'Copy',del:'Delete',undo:'Undo',w:'Length (m)',d:'Width (m)',h:'Height (m)',r:'Rotation (degrees)',sunh:'Hours of sun on each facade',sunn:'Average over the whole facade on this day, with shadows from the other buildings. Tap a facade to size its overhang.',roof:'Roof',share:'Copy project link',copied:'Link copied',
+az:'Facade orientation',H:'Window height (m)',g:'Window to overhang (m)',P:'Overhang depth (m)',protect:'Shade the window from 21 June to',need1:'Depth that covers the window from 10:00 to 16:00',noneed:'The sun does not reach this facade at these hours',toobig:'That is a lot. The sun is low on this side: vertical fins, shutters or a mashrabiya will work better.',winter:p=>`On 21 December at 12:30, sun enters ${p}% of the window.`,winter0:'On 21 December at 12:30, the sun does not reach this facade.',apply:'Use this depth',year:'The window through the year',k1:'Sun on the window',k2:'Shaded by the overhang',k3:'Sun not on this side',winn:'For a horizontal overhang wider than the window, without neighbouring buildings. Each row is the 21st of the month.',now1:p=>`Right now the sun reaches ${p}% of the window.`,now0:'Right now the sun is not in front of this facade.',in:'Inside',out:'Outside',
+ptitle:'Project name',title0:'Shadow study',scale:s=>`Scale 1:${s} when the sheet is printed on A3 at 100%.`,expn:'SVG for Illustrator, PNG for presentations, DXF for AutoCAD in metres, with one layer per hour.',saved:'File saved',nosave:'The file could not be saved here',foot:'Flat ground, no hills or trees. North is true north, not compass north. Algerian time (UTC+1).',
+alt:'Sun height',dir:'Azimuth',shadow:s=>`Shadow of a 1 m wall: ${s} m`,night:'Sun is down',rise:(a,b)=>`${a} → ${b}`,play:'Play the day',pause:'Pause',N:'N',E:'E',S:'S',W:'W',dirs:['North','North-east','East','South-east','South','South-west','West','North-west'],mon:['January','February','March','April','May','June','July','August','September','October','November','December'],hh:'h'}};
+
+/* ---------- state ---------- */
+const Y=new Date().getFullYear(),KEY='shams1',DEF={L:'ar',c:16,lat:36.75,lon:3.06,doy:172,hr:9.5,tab:'b',plan:0,yaw:148,pit:33,zoom:1,sel:0,B:[{x:-2,z:4,w:22,d:12,h:15,r:-12},{x:22,z:-7,w:13,d:13,h:24,r:-12},{x:-21,z:-14,w:16,d:10,h:9,r:-12}],W:{az:180,H:1.4,g:.2,P:.6},per:233,title:'',hrs:[9,12,15]};
+const num=(v,a,b,d)=>Number.isFinite(+v)?cl(+v,a,b):d;
+function clean(o){const s=structuredClone(DEF);if(!o||typeof o!='object')return s;
+ if(TX[o.L])s.L=o.L;s.lat=num(o.lat,-66,66,s.lat);s.lon=num(o.lon,-180,180,s.lon);s.c=CITY.some(c=>c.n==o.c)?+o.c:o.c===0?0:16;s.doy=Math.round(num(o.doy,1,365,172));s.hr=num(o.hr,0,23.95,9.5);
+ if('bws'.includes(o.tab)&&o.tab)s.tab=o.tab[0];s.plan=o.plan?1:0;s.yaw=num(o.yaw,-1e4,1e4,148);s.pit=num(o.pit,8,86,33);s.zoom=num(o.zoom,.6,5,1);
+ if(Array.isArray(o.B)&&o.B.length)s.B=o.B.slice(0,12).map(b=>({x:num(b?.x,-54,54,0),z:num(b?.z,-54,54,0),w:num(b?.w,2,80,12),d:num(b?.d,2,80,12),h:num(b?.h,1,80,9),r:num(b?.r,-180,180,0)}));
+ s.sel=Math.round(num(o.sel,0,s.B.length-1,0));if(o.W)s.W={az:num(o.W.az,0,359,180),H:num(o.W.H,.4,4,1.4),g:num(o.W.g,0,1.5,.2),P:num(o.W.P,0,3,.6)};
+ if([172,233,264].includes(o.per))s.per=o.per;s.title=String(o.title||'').slice(0,60);if(Array.isArray(o.hrs)&&o.hrs.length==3)s.hrs=o.hrs.map(h=>Math.round(num(h,5,20,12)));return s}
+const hosted=location.protocol=='https:'&&!/claude/.test(location.hostname);
+let S=DEF;
+{let o=window.claude?.hot?.data;if(!o&&location.hash.startsWith('#p='))try{o=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))))}catch{}
+ if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
+ if(!o){const l=(navigator.language||'').slice(0,2);o={...DEF,L:TX[l]?l:'ar'}}S=clean(o)}
+window.claude?.hot?.snapshot?.(()=>S);
+let saveT=0;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}},300)};
+const T=()=>TX[S.L];
+const past=[];let lastTag='',lastAt=0;
+function keep(tag){const n=Date.now();if(tag!=lastTag||n-lastAt>900){past.push(JSON.stringify([S.B,S.sel]));if(past.length>60)past.shift()}lastTag=tag;lastAt=n}
+
+/* ---------- the sun (NOAA solar equations) ---------- */
+function geo(ms){const t=(ms/864e5+2440587.5-2451545)/36525,L0=(280.46646+t*(36000.76983+t*.0003032))%360,M=(357.52911+t*(35999.05029-.0001537*t))*D,e=.016708634-t*(.000042037+.0000001267*t),C=Math.sin(M)*(1.914602-t*(.004817+.000014*t))+Math.sin(2*M)*(.019993-.000101*t)+Math.sin(3*M)*.000289,om=(125.04-1934.136*t)*D,la=(L0+C-.00569-.00478*Math.sin(om))*D,ep=(23+(26+(21.448-t*(46.815+t*(.00059-t*.001813)))/60)/60+.00256*Math.cos(om))*D,y=Math.tan(ep/2)**2,l=L0*D;
+ return{dec:Math.asin(Math.sin(ep)*Math.sin(la)),eq:4/D*(y*Math.sin(2*l)-2*e*Math.sin(M)+4*e*y*Math.sin(M)*Math.cos(2*l)-.5*y*y*Math.sin(4*l)-1.25*e*e*Math.sin(2*M))}}
+const at=(doy,hr)=>Date.UTC(Y,0,doy)+(hr-1)*36e5;
+function sun(doy,hr,lat=S.lat,lon=S.lon){const{dec,eq}=geo(at(doy,hr)),ha=(((hr-1)*60+eq+4*lon)/4-180)*D,f=lat*D,al=Math.asin(Math.sin(f)*Math.sin(dec)+Math.cos(f)*Math.cos(dec)*Math.cos(ha)),az=(Math.atan2(Math.sin(ha),Math.cos(ha)*Math.sin(f)-Math.tan(dec)*Math.cos(f))/D+540)%360;
+ return{al:al/D,az,v:[Math.sin(az*D)*Math.cos(al),Math.sin(al),-Math.cos(az*D)*Math.cos(al)]}}
+function rise(doy){const f=S.lat*D,go=s=>{let h=12;for(let i=0;i<4;i++){const{dec,eq}=geo(at(doy,h)),c=Math.cos(90.833*D)/(Math.cos(f)*Math.cos(dec))-Math.tan(f)*Math.tan(dec);h=(720-4*S.lon-eq+s*4*Math.acos(cl(c,-1,1))/D)/60+1}return h};return[go(-1),go(1),go(0)]}
+const hm=h=>{let m=Math.round(((h%24)+24)%24*60)%1440;return String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const dm=doy=>{const d=new Date(Date.UTC(Y,0,doy));return[d.getUTCDate(),d.getUTCMonth()]},dname=doy=>{const[a,m]=dm(doy);return a+' '+T().mon[m]};
+const d21=m=>Math.round((Date.UTC(Y,m,21)-Date.UTC(Y,0,1))/864e5)+1,JUN=d21(5),MAR=d21(2),DEC=d21(11);
+const dirN=az=>T().dirs[Math.round(((az%360)+360)%360/45)%8];
+
+/* ---------- boxes and rays ---------- */
+function cast(o,v,skip=-1){let best=1e9,id=-1;S.B.forEach((b,i)=>{if(i==skip)return;const c=Math.cos(b.r*D),s=Math.sin(b.r*D),px=o[0]-b.x,pz=o[2]-b.z,O=[px*c+pz*s,o[1]-b.h/2,pz*c-px*s],V=[v[0]*c+v[2]*s,v[1],v[2]*c-v[0]*s],H=[b.w/2,b.h/2,b.d/2];let n=-1e9,f=1e9;for(let k=0;k<3;k++){if(Math.abs(V[k])<1e-9){if(Math.abs(O[k])>H[k])return;continue}const a=(-H[k]-O[k])/V[k],e=(H[k]-O[k])/V[k];n=Math.max(n,Math.min(a,e));f=Math.min(f,Math.max(a,e))}if(f>1e-4&&n<=f&&n<best&&(n>1e-4||f>1e-4)){best=Math.max(n,0);id=i}});return{t:best,id}}
+const faces=b=>[[0,1,b.d,b.w,180],[1,0,b.w,b.d,90],[0,-1,b.d,b.w,0],[-1,0,b.w,b.d,270]].map(([u,v,dep,wid,a])=>({u,v,dep,wid,az:((a+b.r)%360+360)%360}));
+function sunHours(i){const b=S.B[i],c=Math.cos(b.r*D),s=Math.sin(b.r*D),st=1/6,[r0,r1]=rise(S.doy),F=faces(b),P=[];
+ F.forEach((f,k)=>{for(let a=0;a<5;a++)for(let q=0;q<4;q++){const w=((a+.5)/5-.5)*f.wid,lx=f.u*(f.dep/2+.01)+f.v*w,lz=f.v*(f.dep/2+.01)-f.u*w;P.push([k,b.x+lx*c-lz*s,(q+.5)/4*b.h,b.z+lx*s+lz*c])}});
+ for(let a=0;a<5;a++)for(let q=0;q<4;q++){const lx=((a+.5)/5-.5)*b.w,lz=((q+.5)/4-.5)*b.d;P.push([4,b.x+lx*c-lz*s,b.h+.01,b.z+lx*s+lz*c])}
+ const N=[...F.map(f=>[Math.sin(f.az*D),0,-Math.cos(f.az*D)]),[0,1,0]],out=[0,0,0,0,0];
+ for(let h=r0+st/2;h<r1;h+=st){const v=sun(S.doy,h).v;if(v[1]<=0)continue;for(const p of P){const n=N[p[0]];if(n[0]*v[0]+n[1]*v[1]+n[2]*v[2]>0&&cast([p[1],p[2],p[3]],v,i).id<0)out[p[0]]+=st/20}}
+ return{F,out,len:r1-r0}}
+
+/* ---------- drawing the model: every pixel is traced, so shadows are exact ---------- */
+const cv=$('gl'),ov=$('ov'),g=ov.getContext('2d'),gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});
+const FS=`#version 300 es
+precision highp float;out vec4 o;
+uniform vec3 uE,uR,uU,uF,uL,uTop,uBot,uSun,uAmb;uniform vec2 uS;uniform float uT,uO,uVis;uniform int uN,uAA,uSel;uniform vec4 uB[12],uC[12];
+const float RAD=64.;
+float box(vec3 p,vec3 d,int i,out vec3 n,out vec3 q){vec4 b=uB[i],k=uC[i];vec2 c=k.yz;p.xz-=b.xy;p.y-=k.x*.5;vec3 O=vec3(p.x*c.x+p.z*c.y,p.y,p.z*c.x-p.x*c.y),V=vec3(d.x*c.x+d.z*c.y,d.y,d.z*c.x-d.x*c.y),H=vec3(b.z,k.x*.5,b.w);V+=vec3(lessThan(abs(V),vec3(1e-6)))*1e-6;vec3 m=1./V,a=-m*O,e=abs(m)*H,t1=a-e,t2=a+e;float tn=max(max(t1.x,t1.y),t1.z),tf=min(min(t2.x,t2.y),t2.z);if(tn>tf||tf<0.||tn<0.)return -1.;vec3 l=-sign(V)*step(t1.yzx,t1.xyz)*step(t1.zxy,t1.xyz);n=vec3(l.x*c.x-l.z*c.y,l.y,l.x*c.y+l.z*c.x);q=O+V*tn;vec3 g=H-abs(q)+abs(l)*1e3;q=vec3(min(min(g.x,g.y),g.z),q.y+k.x*.5,abs(l.y));return tn;}
+float shade(vec3 p){vec3 n,q;for(int i=0;i<12;i++){if(i>=uN)break;if(box(p,uL,i,n,q)>=0.)return 0.;}return 1.;}
+vec3 light(vec3 a,vec3 p,vec3 n,float ao){float d=dot(n,uL);float v=d>0.&&uVis>0.?shade(p+n*.004):0.;return a*(uAmb*ao+uSun*v*(.42+.58*d)*uVis);}
+vec3 scene(vec2 f){vec2 s=(f*2.-uS)/uS.y;vec3 ro=uE,rd=uF;if(uO>0.){ro+=(uR*s.x+uU*s.y)*uO;}else rd=normalize(uF+(uR*s.x+uU*s.y)*uT);
+ float pxk=2./uS.y*(uO>0.?uO:uT);vec3 col=mix(uBot,uTop,clamp(f.y/uS.y,0.,1.));float best=1e9;vec3 n,q,bn,bq;int id=-1;
+ for(int i=0;i<12;i++){if(i>=uN)break;float t=box(ro,rd,i,n,q);if(t>=0.&&t<best){best=t;id=i;bn=n;bq=q;}}
+ if(id>=0){vec3 p=ro+rd*best;float px=pxk*(uO>0.?1.:best);float ao=mix(mix(.74,1.,smoothstep(0.,7.,bq.y)),1.,bq.z);col=light(vec3(1.,.99,.965),p,bn,ao);
+  if(bq.z<.5){float y=abs(fract(bq.y/3.+.5)-.5)*3.;col*=1.-.13*(1.-smoothstep(.6*px,1.6*px,y))*smoothstep(1.2,.25,px);}
+  bool sl=id==uSel;float e=1.-smoothstep((sl?1.6:.35)*px,(sl?2.6:1.3)*px,bq.x);col=mix(col,sl?vec3(1.,.72,.02):vec3(.09,.15,.36),e*(sl?1.:.6));return col;}
+ float t=-ro.y/rd.y;if(t>0.){vec3 p=ro+rd*t;float r=length(p.xz),px=pxk*(uO>0.?1.:t)/max(abs(rd.y),.08);if(r<RAD){float ao=1.;for(int i=0;i<12;i++){if(i>=uN)break;vec2 c=uC[i].yz,w=p.xz-uB[i].xy;w=abs(vec2(w.x*c.x+w.y*c.y,w.y*c.x-w.x*c.y))-uB[i].zw;float d=length(max(w,0.));ao*=1.-.24*exp(-d/(uC[i].x*.16+.6));}
+   vec3 a=vec3(.955,.965,.985);vec2 gd=abs(fract(p.xz/10.+.5)-.5)*10.;a*=1.-.11*(1.-smoothstep(.5*px,1.5*px,min(gd.x,gd.y)));
+   col=mix(light(a,vec3(p.x,.004,p.z),vec3(0.,1.,0.),ao),col,smoothstep(RAD-px,RAD,r));return col;}}
+ // the rim of the model base
+ float A=dot(rd.xz,rd.xz),Bq=dot(ro.xz,rd.xz),C=dot(ro.xz,ro.xz)-RAD*RAD,h=Bq*Bq-A*C;if(h>0.&&uO==0.){float k=(-Bq-sqrt(h))/A;vec3 p=ro+rd*k;if(k>0.&&p.y<0.&&p.y>-3.)col=light(vec3(.80,.85,.96),p,normalize(vec3(p.x,0.,p.z)),.9);}
+ return col;}
+void main(){vec3 c=vec3(0.);for(int y=0;y<uAA;y++)for(int x=0;x<uAA;x++)c+=scene(gl_FragCoord.xy+(vec2(x,y)+.5)/float(uAA)-.5);o=vec4(pow(clamp(c/float(uAA*uAA),0.,1.),vec3(1./1.12)),1.);}`;
+let pr=null,U={};
+if(gl){const mk=(t,s)=>{const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(h));return h};
+ const init=()=>{pr=gl.createProgram();gl.attachShader(pr,mk(gl.VERTEX_SHADER,'#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.;gl_Position=vec4(p,0.,1.);}'));gl.attachShader(pr,mk(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);gl.bindVertexArray(gl.createVertexArray());U=new Proxy({},{get:(o,k)=>o[k]??=gl.getUniformLocation(pr,k)})};
+ init();cv.addEventListener('webglcontextlost',e=>{e.preventDefault();pr=null});cv.addEventListener('webglcontextrestored',()=>{init();draw()})}
+let W=1,H=1,cam={},dpr=1,q=1;
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nor=a=>{const l=Math.hypot(...a);return a.map(x=>x/l)};
+function camera(){const asp=W/H,m=Math.min(1,asp),tn=Math.tan(15*D);if(S.plan){const O=70/m/S.zoom;cam={E:[0,300,0],F:[0,-1,0],R:[1,0,0],U:[0,0,-1],T:tn,O};return}
+ const dist=74/(tn*Math.min(1.12,asp*1.02))/S.zoom,a=S.yaw*D,p=S.pit*D,t=[0,mix(17,5,cl(S.zoom-1)),0],E=[t[0]+dist*Math.sin(a)*Math.cos(p),t[1]+dist*Math.sin(p),t[2]-dist*Math.cos(a)*Math.cos(p)],F=nor([t[0]-E[0],t[1]-E[1],t[2]-E[2]]),R=nor(cross(F,[0,1,0]));cam={E,F,R,U:cross(R,F),T:tn,O:0}}
+const proj=p=>{const v=[p[0]-cam.E[0],p[1]-cam.E[1],p[2]-cam.E[2]],z=dot(v,cam.F),k=cam.O||z*cam.T;return[W/2+dot(v,cam.R)/k*H/2,H/2-dot(v,cam.U)/k*H/2]};
+const ray=(x,y)=>{const a=(x*2-W)/H,b=(H-y*2)/H;if(cam.O)return{o:cam.E.map((e,i)=>e+(cam.R[i]*a+cam.U[i]*b)*cam.O),v:cam.F};return{o:cam.E,v:nor(cam.F.map((f,i)=>f+(cam.R[i]*a+cam.U[i]*b)*cam.T))}};
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),m3=(a,b,t)=>a.map((x,i)=>mix(x,b[i],t)),SKY=[[-9,'#0b1534','#1a2b5e','#000000','#303f78'],[-1,'#2b3a7c','#d97a6c','#5a2a18','#6673ac'],[4,'#4c71c8','#ffb283','#c0733c','#6c7cb4'],[14,'#3873e2','#8dbcff','#b98a3c','#6f8bd0'],[40,'#2965dc','#78aefb','#b39848','#728fd6']].map(r=>[r[0],...r.slice(1).map(hex)]);
+const sky=a=>{let i=0;while(i<SKY.length-2&&a>SKY[i+1][0])i++;const A=SKY[i],B=SKY[i+1],t=cl((a-A[0])/(B[0]-A[0]));return[1,2,3,4].map(k=>m3(A[k],B[k],t))};
+const F32=a=>new Float32Array(a);
+let busy=0;
+function trace(s,fast){if(!pr)return;const aa=fast?1:dpr>=2?2:3,k=fast?q:1,w=Math.max(1,Math.round(W*dpr*k)),h=Math.max(1,Math.round(H*dpr*k));if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}gl.viewport(0,0,w,h);
+ const[a,b,c,d]=sky(s.al),n=S.B.length,B=F32(48),C=F32(48);S.B.forEach((x,i)=>{B.set([x.x,x.z,x.w/2,x.d/2],i*4);C.set([x.h,Math.cos(x.r*D),Math.sin(x.r*D),0],i*4)});
+ for(const[k,v]of[['uE',cam.E],['uR',cam.R],['uU',cam.U],['uF',cam.F],['uL',s.v],['uTop',a],['uBot',S.plan?a:b],['uSun',c],['uAmb',d]])gl.uniform3fv(U[k],F32(v));
+ gl.uniform2f(U.uS,w,h);gl.uniform1f(U.uT,cam.T);gl.uniform1f(U.uO,cam.O);gl.uniform1f(U.uVis,cl(s.al/.6));gl.uniform1i(U.uN,n);gl.uniform1i(U.uAA,aa);gl.uniform1i(U.uSel,S.sel);gl.uniform4fv(U['uB[0]'],B);gl.uniform4fv(U['uC[0]'],C);gl.drawArrays(gl.TRIANGLES,0,3)}
+
+/* sun path, compass and labels over the model */
+const RD=60,onDome=v=>v.map(x=>x*RD);
+const hid=p=>{const o=cam.O?[p[0]-cam.F[0]*400,p[1]-cam.F[1]*400,p[2]-cam.F[2]*400]:cam.E,v=[p[0]-o[0],p[1]-o[1],p[2]-o[2]],l=Math.hypot(...v),u=v.map(x=>x/l);return cast(o,u).t<l-.1||(!cam.O&&p[1]<.01&&false)};
+function arc(doy,col,w,a){const[r0,r1]=rise(doy);g.strokeStyle=col;g.lineWidth=w;let was=null;for(let i=0;i<=90;i++){const v=sun(doy,mix(r0,r1,i/90)).v,p=onDome([v[0],Math.max(0,v[1]),v[2]]),c=proj(p),h=hid(p);if(was){g.globalAlpha=h?a*.18:a;g.beginPath();g.moveTo(...was);g.lineTo(...c);g.stroke()}was=c}g.globalAlpha=1}
+function overlay(s){const k=Math.min(devicePixelRatio||1,3);if(ov.width!=Math.round(W*k)||ov.height!=Math.round(H*k)){ov.width=Math.round(W*k);ov.height=Math.round(H*k)}g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,W,H);g.lineCap='round';g.lineJoin='round';g.textAlign='center';g.textBaseline='middle';
+ const t=T(),fs=cl(W/46,12,16),ff='"IBM Plex Sans Arabic",Tahoma,sans-serif',ink=s.al>-1?'#1b2c5e':'#c9d5f7';
+ for(let a=0;a<360;a+=10){const u=[Math.sin(a*D),0,-Math.cos(a*D)],p=u.map(x=>x*(a%90?61.4:60)),e=u.map(x=>x*63.2);if(hid(e))continue;g.strokeStyle=ink;g.globalAlpha=.55;g.lineWidth=a%90?1:2;g.beginPath();g.moveTo(...proj(p));g.lineTo(...proj(e));g.stroke()}g.globalAlpha=1;
+ [['N',0],['E',90],['S',180],['W',270]].forEach(([c,a])=>{const p=[Math.sin(a*D)*54,0,-Math.cos(a*D)*54];if(hid(p))return;g.font=`700 ${fs*1.5}px ${ff}`;g.fillStyle=c=='N'?(s.al>-1?'#d43a12':'#ff9a6b'):ink;g.fillText(t[c],...proj(p))});
+ for(const d of[JUN,MAR,DEC])if(Math.abs(d-S.doy)>2)arc(d,'#fff',1.4,.6);arc(S.doy,'#ffc917',3.500,1);
+ const[r0,r1]=rise(S.doy);g.font=`500 ${fs}px ${ff}`;for(let h=Math.ceil(r0);h<r1;h++){const p=onDome(sun(S.doy,h).v);if(hid(p))continue;const c=proj(p);g.fillStyle='#ffc917';g.beginPath();g.arc(c[0],c[1],3.600,0,7);g.fill();if(h%(W<520?3:2)==0&&Math.abs(h-S.hr)>.5){const l=proj(p.map(x=>x*1.075));g.lineWidth=4;g.strokeStyle='#1c3d8ecc';g.strokeText(h,...l);g.fillStyle='#fff';g.fillText(h,...l)}}
+ if(s.al>-.8){const p=onDome(s.v),c=proj(p),z=proj([0,0,0]),o=hid(p);g.globalAlpha=o?.3:1;g.setLineDash([2,7]);g.strokeStyle='#ffc917';g.lineWidth=1.500;g.beginPath();g.moveTo(...c);g.lineTo(...z);g.stroke();g.setLineDash([]);const r=cl(W/62,10,17);g.fillStyle='#ffc91744';g.beginPath();g.arc(c[0],c[1],r*1.900,0,7);g.fill();g.fillStyle='#ffc917';g.strokeStyle='#fff';g.lineWidth=2.500;g.beginPath();g.arc(c[0],c[1],r,0,7);g.fill();g.stroke();g.globalAlpha=1}
+ S.B.forEach((b,i)=>{const p=[b.x,b.h,b.z],c=proj(p);g.font=`700 ${fs*1.1}px ${ff}`;g.fillStyle='#1b2c5e';if(cam.E[1]>b.h+4||S.plan)g.fillText('ABCDEFGHIJKL'[i],...c)});
+ if(!pr)planFallback(s)}
+/* without WebGL 2 the plan view is still drawn */
+function planFallback(s){g.save();g.setTransform(1,0,0,1,0,0);const k=ov.width/W;g.globalCompositeOperation='destination-over';g.setTransform(k,0,0,k,0,0);const poly=(P,c,y)=>{g.fillStyle=c;g.beginPath();P.forEach((p,i)=>g[i?'lineTo':'moveTo'](...proj([p[0],y,p[1]])));g.fill()};S.B.forEach(b=>poly(foot(b),'#fff',b.h));if(s.al>1)S.B.forEach(b=>poly(cast2(b,s,0),'#7f97d2',0));poly(Array.from({length:60},(_,i)=>[Math.sin(i*6*D)*64,Math.cos(i*6*D)*64]),'#eef2fc',0);g.restore()}
+
+let need=0,still=0,ms=16;
+function draw(moving=true){if(!need)need=requestAnimationFrame(()=>{need=0;const t0=performance.now();render(moving);clearTimeout(still);if(moving)still=setTimeout(()=>render(false),160);
+  if(moving&&pr&&t0-busy<120&&busy){ms=mix(ms,t0-busy,.15);if(ms>34&&q>.45){q*=.9;ms=20}}busy=t0})}
+function render(fast){camera();const s=sun(S.doy,S.hr);trace(s,fast);overlay(s)}
+
+/* ---------- shadows as shapes, for the sheet ---------- */
+const foot=b=>{const c=Math.cos(b.r*D),s=Math.sin(b.r*D);return[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>{const x=u*b.w/2,z=v*b.d/2;return[b.x+x*c-z*s,b.z+x*s+z*c]})};
+function hull(P){P=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const h=[],c=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);for(const L of[P,P.slice().reverse()]){const s=h.length;for(const p of L){while(h.length>=s+2&&c(h.at(-2),h.at(-1),p)<=0)h.pop();h.push(p)}h.pop()}return h}
+function cast2(b,s,y){const k=Math.min(600,(b.h-y)/Math.tan(Math.max(s.al,.2)*D)),f=foot(b);return hull([...f,...f.map(p=>[p[0]-Math.sin(s.az*D)*k,p[1]+Math.cos(s.az*D)*k])])}
+const place=()=>S.c?CITY.find(c=>c.n==S.c)[S.L=='ar'?'ar':'fr']:T().other,ll=()=>`\u202a${Math.abs(S.lat).toFixed(2)}° ${S.lat<0?'S':'N'}, ${Math.abs(S.lon).toFixed(2)}° ${S.lon<0?'W':'E'}\u202c`;
+function sheet(){const t=T(),rtl=S.L=='ar',P=S.B.flatMap(foot),mx=i=>[Math.min(...P.map(p=>p[i])),Math.max(...P.map(p=>p[i]))],[x0,x1]=mx(0),[z0,z1]=mx(1),top=Math.max(...S.B.map(b=>b.h)),cw=128,ch=76,sc=[100,200,250,500,1000,2000].find(k=>cw*k/1000>=x1-x0+3&&ch*k/1000>=z1-z0+12)||2000,m=1000/sc,cx=(x0+x1)/2,cz=(z0+z1)/2-4.8*sc/1000-Math.min(top*.4,(ch*sc/1000-(z1-z0))/2-6*sc/1000),F='font-family="IBM Plex Sans Arabic,Tahoma,Arial,sans-serif"',X=x=>rtl?420-x:x,an=rtl?'end':'start',en=rtl?'start':'end';
+ const tx=(x,y,s,str,a,w=400,c='#13204a')=>`<text x="${x.toFixed(2)}" y="${y.toFixed(2)}" font-size="${s}" font-weight="${w}" fill="${c}" text-anchor="${a}" ${F}>${/[\u0600-\u06ff]/.test(str)?'\u202b'+esc(str)+'\u202c':esc(str)}</text>`;
+ let o=`<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297" direction="ltr" style="direction:ltr"><rect width="420" height="297" fill="#fff"/>`;
+ // physical left and right edges, so the anchors stay the same in both directions
+ const L=x=>rtl?tx.bind(null,408-x):tx.bind(null,12+x),A=rtl?'end':'start',Z=rtl?'start':'end';
+ o+=L(0)(21,9.5,S.title||t.title0,A,700)+L(0)(29.500,5,`${place()}  ·  ${ll()}`,A,400,'#53608a');
+ // scale bar and north on the far side
+ const far=rtl?12:408,bar=[5,10,20,50,100].find(k=>k*m>=24)||100,bx=rtl?far+16:far-16-bar*m;o+=`<path d="M${bx} 20h${bar*m}M${bx} 18v4M${bx+bar*m} 18v4M${bx+bar*m/2} 19v2" stroke="#13204a" stroke-width=".6" fill="none"/>`+tx(bx+bar*m/2,27.500,4.500,bar+' m   1/'+sc,'middle',500);
+ const nx=rtl?far+6:far-6;o+=`<path d="M${nx} 13l4 14-4-3-4 3z" fill="#13204a"/>`+tx(nx,11.500,4.500,t.N,'middle',700);
+ const step=S.hrs,cols=[0,1,2].map(i=>12+i*134);
+ step.forEach((h,i)=>o+=tx(cols[rtl?2-i:i]+64,39.500,5.500,hm(h),'middle',700));
+ [JUN,MAR,DEC].forEach((d,r)=>step.forEach((h,i)=>{const x=cols[rtl?2-i:i],y=43+r*83.500,s=sun(d,h),id=`c${r}${i}`,pt=p=>`${(x+cw/2+(p[0]-cx)*m).toFixed(2)},${(y+ch/2+(p[1]-cz)*m).toFixed(2)}`,pg=(q,f,e='')=>`<polygon points="${q.map(pt).join(' ')}" fill="${f}" ${e}/>`;
+  o+=`<clipPath id="${id}"><rect x="${x}" y="${y}" width="${cw}" height="${ch}"/></clipPath><rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="${s.al>1?'#f3f6fd':'#c3cde8'}"/><g clip-path="url(#${id})">`;
+  if(s.al>1)S.B.forEach(b=>o+=pg(cast2(b,s,0),'#4a6cb8'));
+  S.B.map((b,n)=>[b,n]).sort((a,b)=>a[0].h-b[0].h).forEach(([b,n])=>{const f=foot(b);o+=pg(f,'#fff','stroke="#13204a" stroke-width=".5"');const up=S.B.filter(a=>a!=b&&a.h>b.h+.01);if(s.al>1&&up.length)o+=`<clipPath id="${id}b${n}">${pg(f,'#000')}</clipPath><g clip-path="url(#${id}b${n})">${up.map(a=>pg(cast2(a,s,b.h),'#a9bbe6')).join('')}</g>`+pg(f,'none','stroke="#13204a" stroke-width=".5"')});
+  o+=`</g><rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="none" stroke="#13204a" stroke-width=".25"/>`;
+  const e=rtl?x+cw-3:x+3;o+=`<rect x="${x+.15}" y="${y+.15}" width="${cw-.3}" height="9.6" fill="#fff"/>`+tx(e,y+7,5,`${dname(d)}`,A,700)+tx(rtl?x+3:x+cw-3,y+7,4,s.al>0?`${s.al.toFixed(0)}°  /  ${s.az.toFixed(0)}°`:t.night,Z,400,'#33437a')}));
+ return{svg:o+'</svg>',sc}}
+function dxf(){const a=[],p=(...x)=>{for(let i=0;i<x.length;i+=2)a.push(x[i],x[i+1])},L=[['BATIMENTS',7]],E=[];S.B.forEach((b,i)=>E.push(['BATIMENTS',foot(b)]));
+ [[JUN,'21JUIN',1],[MAR,'21MARS',3],[DEC,'21DEC',5]].forEach(([d,n,c])=>S.hrs.forEach(h=>{const l=`OMBRE_${n}_${String(h).padStart(2,'0')}H`,s=sun(d,h);if(L.some(x=>x[0]==l))return;L.push([l,c]);if(s.al>1)S.B.forEach(b=>E.push([l,cast2(b,s,0)]))}));
+ p(0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1009',0,'ENDSEC',0,'SECTION',2,'TABLES',0,'TABLE',2,'LAYER',70,L.length);L.forEach(l=>p(0,'LAYER',2,l[0],70,0,62,l[1],6,'CONTINUOUS'));p(0,'ENDTAB',0,'ENDSEC',0,'SECTION',2,'ENTITIES');
+ for(const[l,q]of E){p(0,'POLYLINE',8,l,66,1,70,1,10,0,20,0,30,0);q.forEach(v=>p(0,'VERTEX',8,l,10,v[0].toFixed(4),20,(-v[1]).toFixed(4),30,0));p(0,'SEQEND',8,l)}p(0,'ENDSEC',0,'EOF');return a.join('\r\n')+'\r\n'}
+
+/* ---------- window and overhang ---------- */
+function part(s,w=S.W,P=w.P){const c=Math.cos((s.az-w.az)*D);if(s.al<=0||c<=.01)return null;const tv=Math.tan(s.al*D)/c;return{tv,lit:1-cl((P*tv-w.g)/w.H)}}
+function depth(){let m=0;for(let d=JUN;;d=Math.min(S.per,d+8)){for(let h=10;h<=16.001;h+=1/6){const f=part(sun(d,h));if(f)m=Math.max(m,(S.W.H+S.W.g)/f.tv)}if(d>=S.per)break}return m}
+function section(){const w=S.W,s=sun(S.doy,S.hr),f=part(s),t=T(),k=Math.min(74,178/(w.H+w.g+.9)),xw=118,flip=0,top=34,yo=top+.16*k,y1=yo+w.g*k,y2=y1+w.H*k,yf=Math.min(262,y2+.75*k),wt=.3*k,X=xw+wt+w.P*k,ink='var(--ink)',wall='light-dark(#13204a,#8ea6e0)';let o='';
+ // sun patch on the window and the ray that grazes the slab edge
+ if(f){const ln=(x,y,op)=>{const L=420;return`<path d="M${x} ${y}L${x+L} ${y-L*f.tv}" stroke="#ffb400" stroke-width="2" opacity="${op}"/>`},yh=yo+w.P*k*f.tv;
+  if(f.lit>.004){const a=Math.max(y1,yh),b=y2,dx=xw+wt;o+=`<path d="M${dx} ${a}L${dx+420} ${a-420*f.tv}V${b-420*f.tv}L${dx} ${b}z" fill="#ffc917" opacity=".55"/>`;const run=Math.min(dx,400),end=p=>{const x=dx-(yf-p)/f.tv;return x>0?[x,yf]:[0,p+dx*f.tv]},A=end(a),B=end(b);o+=`<path d="M${dx} ${a}L${A}${A[1]<yf?`L0 ${yf}`:''}L${B}L${dx} ${b}z" fill="#ffc917" opacity=".55"/>`}
+  o+=ln(X,yo,1)}
+ o+=`<path d="M0 ${top-.02*k-6}H${xw+wt}V${top}H${X}V${yo}H${xw+wt}V${y1}H${xw}V${yo}H0z" fill="${wall}"/><path d="M${xw} ${y2}h${wt}V${yf}H${xw}zM0 ${yf}H${xw+wt}v8H0z" fill="${wall}"/><path d="M${xw+wt/2} ${y1}V${y2}" stroke="var(--blue)" stroke-width="3"/><path d="M${xw+wt} ${yf+8}H356" stroke="${wall}" stroke-width="1.5" stroke-dasharray="5 5"/>`;
+ const dl=(x1,y1_,x2,y2_,lab,lx,ly)=>`<path d="M${x1} ${y1_}L${x2} ${y2_}" stroke="${ink}" stroke-width="1.2"/><text x="${lx}" y="${ly}" font-size="14" font-weight="500" fill="${ink}" text-anchor="middle" direction="ltr">${lab}</text>`;
+ if(w.P>.05)o+=dl(xw+wt,top-10,X,top-10,w.P.toFixed(2)+' m',X-32,top-15);
+ o+=dl(xw-12,y1,xw-12,y2,w.H.toFixed(2)+' m',xw-42,(y1+y2)/2+5);
+ o+=`<text x="44" y="${Math.min(yf-12,250)}" font-size="14" fill="${ink}" text-anchor="middle">${t.in}</text><text x="312" y="${Math.min(yf-12,250)}" font-size="14" fill="${ink}" text-anchor="middle">${t.out}</text>`;
+ $('sec').innerHTML=o;$('sec').setAttribute('viewBox',`0 0 356 ${Math.ceil(yf+12)}`);$('sec').setAttribute('aria-label',f?t.now1(Math.round(f.lit*100)):t.now0);$('now').textContent=f?t.now1(Math.round(f.lit*100)):t.now0}
+function heat(){const t=T(),x0=58,cw=(356-x0)/16,rh=18.500;let o='';for(let m=0;m<12;m++){const d=d21(m),y=20+m*rh+(m?0:0);o+=`<text x="${S.L=='ar'?50:50}" y="${y+13}" font-size="13" text-anchor="end" direction="ltr" fill="var(--soft)">${esc(S.L=='ar'?t.mon[m]:S.L=='fr'?'janv févr mars avr mai juin juil août sept oct nov déc'.split(' ')[m]:t.mon[m].slice(0,3))}</text>`;for(let h=5;h<=20;h++){const s=sun(d,h),f=part(s);o+=`<rect x="${(x0+(h-5)*cw+1).toFixed(1)}" y="${y+1}" width="${(cw-2).toFixed(1)}" height="${rh-2}" rx="2" fill="var(--fill)"/>`;if(f){o+=`<rect x="${(x0+(h-5)*cw+1).toFixed(1)}" y="${y+1}" width="${(cw-2).toFixed(1)}" height="${rh-2}" rx="2" fill="#4a7fe6"/>`;if(f.lit>.02){const hh=(rh-2)*f.lit;o+=`<rect x="${(x0+(h-5)*cw+1).toFixed(1)}" y="${(y+1+(rh-2)-hh).toFixed(1)}" width="${(cw-2).toFixed(1)}" height="${hh.toFixed(1)}" rx="2" fill="#ffc917"/>`}}}}
+ for(let h=6;h<=20;h+=2)o+=`<text x="${x0+(h-4.500)*cw}" y="13" font-size="13" text-anchor="middle" fill="var(--soft)">${h}</text>`;$('heat').innerHTML=o;$('heat').setAttribute('viewBox',`0 0 356 ${20+12*rh}`);$('heat').setAttribute('aria-label',t.year)}
+
+/* ---------- interface ---------- */
+const field=(id,label,min,max,step,val,fn,tag)=>{const e=document.createElement('div');e.className='f';e.innerHTML=`<label for="${id}">${label}</label><input id="${id}r" type="range" min="${min}" max="${max}" step="${step}" aria-label="${label.replace(/<.*/,'')}"><input id="${id}" type="number" min="${min}" max="${max}" step="${step}" inputmode="decimal">`;const[r,n]=e.querySelectorAll('input');r.value=n.value=val;r.oninput=()=>{n.value=r.value;fn(+r.value)};n.oninput=()=>{if(n.value===''||!Number.isFinite(+n.value))return;const v=cl(+n.value,min,max);r.value=v;fn(v)};n.onblur=()=>{n.value=r.value};return e};
+function dims(){const b=S.B[S.sel],t=T(),el=$('dims');el.textContent='';for(const[k,a,z,st]of[['w',2,80,.5],['d',2,80,.5],['h',1,80,.5],['r',-180,180,1]])el.append(field('b_'+k,t[k],a,z,st,b[k],v=>{keep('dim'+k+S.sel);S.B[S.sel][k]=v;scene()}))}
+function win(){const t=T(),el=$('win');el.textContent='';el.append(field('w_az',`${t.az}: <span id="azn"></span>`,0,359,1,Math.round(S.W.az),v=>{S.W.az=v;$('azn').textContent=dirN(v);shadeUI()}));for(const[k,a,z,st]of[['H',.4,4,.05],['g',0,1.5,.05],['P',0,3,.05]])el.append(field('w_'+k,t[k],a,z,st,S.W[k],v=>{S.W[k]=v;shadeUI()}));$('azn').textContent=dirN(S.W.az)}
+function chips(){$('chips').innerHTML=S.B.map((_,i)=>`<button data-i="${i}" aria-pressed="${i==S.sel}">${'ABCDEFGHIJKL'[i]}</button>`).join('');$('add').disabled=$('dup').disabled=S.B.length>=12;$('del').disabled=S.B.length<2;$('undo').disabled=!past.length}
+let facT=0;
+function facs(){clearTimeout(facT);facT=setTimeout(()=>{const{F,out,len}=sunHours(S.sel),t=T();$('facs').innerHTML=[...F.map((f,i)=>[i,f.az,out[i]]).sort((a,b)=>a[1]-b[1]),[4,-1,out[4]]].map(([i,az,h])=>`<button class="fac" data-az="${az<0?'':Math.round(az)%360}" ${az<0?'disabled style="opacity:1"':''}><span>${az<0?t.roof:dirN(az)}</span><i><u style="width:${(h/len*100).toFixed(1)}%"></u></i><b>${hm(h).replace(/^0/,'')}</b></button>`).join('')},90)}
+function shadeUI(){const t=T(),n=depth();section();heat();const big=n>1.2;$('need').textContent=n?(Math.ceil(n*20-1e-6)/20).toFixed(2)+' m':'0 m';$('need1').textContent=n?t.need1:t.noneed;const f=part(sun(DEC,12.5),S.W,n?Math.ceil(n*20-1e-6)/20:S.W.P);$('need2').textContent=big?t.toobig:f?t.winter(Math.round(f.lit*100)):t.winter0;$('apply').hidden=!n||n>3;save()}
+function sheetUI(){const r=sheet();$('sheet').innerHTML=r.svg;$('sheet').firstChild.removeAttribute('width');$('sheet').firstChild.removeAttribute('height');$('scale').textContent=T().scale(r.sc)}
+function head(){const t=T(),s=sun(S.doy,S.hr),[a,b]=rise(S.doy);$('clock').textContent=hm(S.hr);if(s.al>0){$('r1').textContent=`${t.alt} ${s.al.toFixed(1)}°  ·  ${dirN(s.az)} ${s.az.toFixed(0)}°`;$('r2').textContent=s.al>1?t.shadow((1/Math.tan(s.al*D)).toFixed(2)):''}else{$('r1').textContent=t.night;$('r2').textContent=''}
+ $('r3').textContent=[$('r1').textContent,$('r2').textContent].filter(Boolean).join('  ·  ');$('rise').textContent=t.rise(hm(a),hm(b));$('dname').textContent=dname(S.doy);const i=$('band').firstChild;i.style.left=a/24*100+'%';i.style.width=(b-a)/24*100+'%';if(document.activeElement!=$('hour')||playing)$('hour').value=S.hr;$('day').value=S.doy;$('hour').setAttribute('aria-valuetext',hm(S.hr));$('day').setAttribute('aria-valuetext',dname(S.doy));qa('#days button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.d==S.doy))}
+/* what to refresh after each kind of change */
+function scene(){draw();facs();chips();if(S.tab=='s')sheetUI();save()}
+function time(day){head();draw();if(day&&S.tab=='b')facs();if(S.tab=='w'){section();if(day)0}save()}
+function site(){head();draw();facs();if(S.tab=='w')shadeUI();if(S.tab=='s')sheetUI();$('ll').hidden=S.c!=0;save()}
+function tabs(){qa('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==S.tab));for(const k of'bws')$('tab-'+k).hidden=k!=S.tab;if(S.tab=='b')facs();if(S.tab=='w'){win();shadeUI()}if(S.tab=='s')sheetUI();save()}
+const ICON={0:'<svg viewBox="0 0 22 22"><path d="M5 2l14 9-14 9z"/></svg>',1:'<svg viewBox="0 0 22 22"><path d="M4 2h5v18H4zM13 2h5v18h-5z"/></svg>'};
+function words(){const t=T();document.documentElement.lang=S.L;document.documentElement.dir=S.L=='ar'?'rtl':'ltr';document.title=t.name;qa('[data-t]').forEach(e=>e.textContent=t[e.dataset.t]);qa('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l==S.L));$('v3').setAttribute('aria-pressed',!S.plan);$('vp').setAttribute('aria-pressed',!!S.plan);
+ qa('#days button').forEach((b,i)=>{b.dataset.d=[JUN,MAR,DEC][i];b.textContent=dname(+b.dataset.d)});qa('#per button').forEach(b=>{b.textContent=dname(+b.dataset.p);b.setAttribute('aria-pressed',+b.dataset.p==S.per)});
+ $('city').innerHTML=CITY.map(c=>`<option value="${c.n}">${String(c.n).padStart(2,'0')}  ${S.L=='ar'?c.ar:c.fr}</option>`).join('')+`<option value="0">${t.other}</option>`;$('city').value=S.c;$('lat').value=S.lat;$('lon').value=S.lon;$('title').value=S.title;$('title').placeholder=t.title0;
+ $('hrs').innerHTML=S.hrs.map((h,i)=>`<select id="hr${i}" data-i="${i}" aria-label="${t.hour} ${i+1}" dir="ltr">${Array.from({length:16},(_,k)=>`<option value="${k+5}" ${k+5==h?'selected':''}>${hm(k+5)}</option>`).join('')}</select>`).join('');
+ $('play').innerHTML=ICON[+playing];$('play').setAttribute('aria-label',playing?t.pause:t.play);ov.setAttribute('aria-label',t.name+'. '+t.hint);dims();chips();tabs();site()}
+
+let playing=false,pt=0;
+function tick(n){if(!playing)return;const[a,b]=rise(S.doy),dt=Math.min(.1,(n-pt)/1000);pt=n;S.hr+=dt*1.5;if(S.hr>b+.4||S.hr<a-.4)S.hr=Math.max(0,a-.3);time();requestAnimationFrame(tick)}
+function toggle(v){playing=v;$('play').innerHTML=ICON[+v];$('play').setAttribute('aria-label',v?T().pause:T().play);if(v){pt=performance.now();requestAnimationFrame(tick)}}
+$('play').onclick=()=>toggle(!playing);
+$('hour').oninput=e=>{toggle(false);S.hr=+e.target.value;time()};$('day').oninput=e=>{S.doy=+e.target.value;time(true)};
+$('days').onclick=e=>{const b=e.target.closest('button');if(b){S.doy=+b.dataset.d;time(true)}};
+$('lang').onclick=e=>{const b=e.target.closest('button');if(b){S.L=b.dataset.l;words()}};
+const mode=p=>{S.plan=p;S.zoom=1;$('v3').setAttribute('aria-pressed',!p);$('vp').setAttribute('aria-pressed',!!p);draw();save()};$('v3').onclick=()=>mode(0);$('vp').onclick=()=>mode(1);
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.k;tabs()}};
+$('city').onchange=e=>{S.c=+e.target.value;const c=CITY.find(c=>c.n==S.c);if(c){S.lat=c.lat;S.lon=c.lon}$('lat').value=S.lat;$('lon').value=S.lon;site()};
+for(const k of['lat','lon'])$(k).oninput=e=>{if(e.target.value==='')return;S[k]=num(e.target.value,k=='lat'?-66:-180,k=='lat'?66:180,S[k]);site()};
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b){S.sel=+b.dataset.i;dims();scene()}};
+$('add').onclick=()=>{keep('add'+Date.now());let x=0,z=0,k=0;while(k++<40&&S.B.some(b=>Math.hypot(b.x-x,b.z-z)<(Math.max(b.w,b.d)+14)/2)){const a=k*2.4,r=8+k*1.500;x=Math.round(Math.cos(a)*r);z=Math.round(Math.sin(a)*r)}S.B.push({x,z,w:12,d:10,h:9,r:S.B[S.sel].r});S.sel=S.B.length-1;dims();scene()};
+$('dup').onclick=()=>{keep('dup'+Date.now());const b={...S.B[S.sel]};b.x=cl(b.x+b.w*Math.cos(b.r*D)+4,-54,54);S.B.push(b);S.sel=S.B.length-1;dims();scene()};
+const del=()=>{if(S.B.length<2)return;keep('del'+Date.now());S.B.splice(S.sel,1);S.sel=Math.max(0,S.sel-1);dims();scene()};$('del').onclick=del;
+const undo=()=>{const p=past.pop();if(!p)return;[S.B,S.sel]=JSON.parse(p);lastTag='';dims();scene()};$('undo').onclick=undo;
+$('facs').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.az!==''){S.W.az=+b.dataset.az;S.tab='w';tabs()}};
+$('per').onclick=e=>{const b=e.target.closest('button');if(b){S.per=+b.dataset.p;qa('#per button').forEach(x=>x.setAttribute('aria-pressed',x==b));shadeUI()}};
+$('apply').onclick=()=>{S.W.P=Math.min(3,Math.ceil(depth()*20-1e-6)/20);win();shadeUI()};
+$('title').oninput=e=>{S.title=e.target.value;sheetUI();save()};
+$('hrs').onchange=e=>{S.hrs[+e.target.dataset.i]=+e.target.value;sheetUI();save()};
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='z'&&!/number|text/.test(e.target.type||'')){e.preventDefault();undo()}});
+ov.addEventListener('keydown',e=>{const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(e.key=='Delete')del();if(!k)return;e.preventDefault();if(e.shiftKey||S.plan){keep('key');const b=S.B[S.sel];b.x=cl(b.x+k[0],-54,54);b.z=cl(b.z+k[1],-54,54);scene()}else{S.yaw+=k[0]*6;S.pit=cl(S.pit-k[1]*4,8,86);draw()}});
+
+/* touch and mouse on the model */
+const pts=new Map();let grab=null,pinch=0;const pos=e=>{const r=ov.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+const plane=(p,y)=>{const{o,v}=ray(...p);if(Math.abs(v[1])<.02)return null;const t=(y-o[1])/v[1];return t>0?[o[0]+v[0]*t,o[2]+v[2]*t]:null};
+ov.addEventListener('pointerdown',e=>{ov.setPointerCapture(e.pointerId);const p=pos(e);pts.set(e.pointerId,p);if(pts.size>1){grab=null;const[a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);return}const{o,v}=ray(...p),h=cast(o,v);if(h.id>=0){const y=o[1]+v[1]*h.t,w=plane(p,y),b=S.B[h.id];if(S.sel!=h.id){S.sel=h.id;dims();scene()}grab=w?{i:h.id,y,dx:b.x-w[0],dz:b.z-w[1],m:0}:null}else grab=null});
+ov.addEventListener('pointermove',e=>{const was=pts.get(e.pointerId);if(!was)return;const p=pos(e);pts.set(e.pointerId,p);if(pts.size>1){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)S.zoom=cl(S.zoom*d/pinch,.6,5);pinch=d;draw();return}
+ if(grab){const w=plane(p,grab.y);if(!w)return;if(!grab.m){keep('move'+Date.now());grab.m=1}const b=S.B[grab.i],x=Math.round((w[0]+grab.dx)*2)/2,z=Math.round((w[1]+grab.dz)*2)/2,k=Math.min(1,54/(Math.hypot(x,z)||1));b.x=x*k;b.z=z*k;scene()}
+ else if(!S.plan){S.yaw+=(p[0]-was[0])*.4;S.pit=cl(S.pit+(p[1]-was[1])*.3,8,86);draw();save()}});
+for(const k of['pointerup','pointercancel'])ov.addEventListener(k,e=>{pts.delete(e.pointerId);pinch=0;grab=null});
+ov.addEventListener('wheel',e=>{e.preventDefault();S.zoom=cl(S.zoom*Math.exp(-e.deltaY*.0012),.6,5);draw();save()},{passive:false});
+
+/* files */
+let dl=null;window.claude?.use?.('downloads').then(d=>dl=d).catch(()=>{});
+async function give(name,data,type){const m=$('msg');try{if(window.claude?.use){const d=dl||await window.claude.use('downloads');if(!d)throw 0;await d.save({filename:name,data:data instanceof Blob?data:new Blob([data],{type})})}else{const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)}m.textContent=T().saved+': '+name}catch{m.textContent=T().nosave}}
+$('xsvg').onclick=()=>give('shams-A3.svg',sheet().svg,'image/svg+xml');$('xdxf').onclick=()=>give('shams.dxf',dxf(),'application/dxf');
+$('xpng').onclick=()=>{const im=new Image,u=URL.createObjectURL(new Blob([sheet().svg],{type:'image/svg+xml'}));im.onload=()=>{const c=document.createElement('canvas');c.width=3508;c.height=2481;c.getContext('2d').drawImage(im,0,0,3508,2481);URL.revokeObjectURL(u);c.toBlob(b=>b?give('shams-A3.png',b):$('msg').textContent=T().nosave,'image/png')};im.onerror=()=>$('msg').textContent=T().nosave;im.src=u};
+if(hosted){$('share').hidden=false;$('share').onclick=async()=>{const u=location.href.split('#')[0]+'#p='+btoa(unescape(encodeURIComponent(JSON.stringify(S))));try{await navigator.clipboard.writeText(u);$('share').textContent=T().copied}catch{location.hash='p='+u.split('#p=')[1];$('share').textContent=T().copied}setTimeout(()=>$('share').textContent=T().share,1800)};
+ if(navigator.geolocation){$('gps').hidden=false;$('gps').onclick=()=>navigator.geolocation.getCurrentPosition(p=>{S.c=0;S.lat=+p.coords.latitude.toFixed(3);S.lon=+p.coords.longitude.toFixed(3);$('city').value=0;$('lat').value=S.lat;$('lon').value=S.lon;site()},()=>{S.c=0;$('city').value=0;$('ll').hidden=false})}}
+
+const ro=new ResizeObserver(()=>{const r=$('view').getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);dpr=Math.min(devicePixelRatio||1,2);camera();render(false)});
+words();ro.observe($('view'));document.fonts?.ready.then(()=>draw());
+}
+</script>
+</body>
+</html>
